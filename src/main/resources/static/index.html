@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Service</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        #app {
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            border: 1px solid #ddd;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 28px;
+        }
+
+        h2 {
+            color: #555;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #333;
+            box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.05);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #555;
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .link-btn {
+            width: 100%;
+            background: #f0f0f0;
+            color: #333;
+            margin-top: 10px;
+        }
+
+        .link-btn:hover {
+            background: #ddd;
+            box-shadow: none;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .account-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .info-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .info-value {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .balance {
+            font-size: 24px;
+            color: #28a745;
+        }
+
+        .operation-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            background: #f0f0f0;
+            color: #555;
+            border: 2px solid transparent;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: #333;
+            color: white;
+            border-color: #333;
+        }
+
+        .history {
+            background: #f8f9fa;
+            border-radius: 6px;
+            padding: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .transaction-item {
+            background: white;
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            border-left: 4px solid #999;
+        }
+
+        .transaction-item.deposit {
+            border-left-color: #28a745;
+        }
+
+        .transaction-item.withdrawal {
+            border-left-color: #dc3545;
+        }
+
+        .transaction-type {
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .transaction-amount {
+            font-weight: 600;
+            font-size: 16px;
+            margin: 8px 0;
+        }
+
+        .transaction-amount.deposit {
+            color: #28a745;
+        }
+
+        .transaction-amount.withdrawal {
+            color: #dc3545;
+        }
+
+        .transaction-time {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .loading {
+            text-align: center;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .button-group button {
+            flex: 1;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- Login/Register Section -->
+        <div v-if="!currentUser" class="container">
+            <!-- Registration Form -->
+            <div v-if="showRegister">
+                <h1>Create Account</h1>
+                
+                <div v-if="message" :class="['alert', message.type === 'success' ? 'alert-success' : 'alert-error']">
+                    {{ message.text }}
+                </div>
+
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input v-model="form.name" type="text" placeholder="Enter your full name">
+                </div>
+
+                <div class="form-group">
+                    <label>Email</label>
+                    <input v-model="form.email" type="email" placeholder="Enter your email">
+                </div>
+
+                <button @click="register" :disabled="loading">
+                    {{ loading ? 'Creating Account...' : 'Register' }}
+                </button>
+
+                <button class="link-btn" @click="showRegister = false" :disabled="loading">
+                    Already have an account? Login
+                </button>
+            </div>
+
+            <!-- Login Form -->
+            <div v-else>
+                <h1>Login</h1>
+                
+                <div v-if="message" :class="['alert', message.type === 'success' ? 'alert-success' : 'alert-error']">
+                    {{ message.text }}
+                </div>
+
+                <div class="form-group">
+                    <label>Account ID</label>
+                    <input v-model="form.accountId" type="number" placeholder="Enter your account ID">
+                </div>
+
+                <button @click="login" :disabled="loading">
+                    {{ loading ? 'Logging in...' : 'Login' }}
+                </button>
+
+                <button class="link-btn" @click="showRegister = true" :disabled="loading">
+                    Don't have an account? Please, register
+                </button>
+            </div>
+        </div>
+
+        <div v-else class="container">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                <h1 style="margin-bottom: 0;">Dashboard</h1>
+                <button class="link-btn" @click="logout" style="width: 100px; margin-top: 0;">Logout</button>
+            </div>
+
+            <div class="account-info">
+                <div class="info-row">
+                    <span class="info-label">Name:</span>
+                    <span class="info-value">{{ currentUser.name }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Email:</span>
+                    <span class="info-value">{{ currentUser.email }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Balance:</span>
+                    <span class="info-value balance">${{ currentUser.balance.toFixed(2) }}</span>
+                </div>
+            </div>
+
+            <div v-if="message" :class="['alert', message.type === 'success' ? 'alert-success' : message.type === 'error' ? 'alert-error' : 'alert-info']">
+                {{ message.text }}
+            </div>
+
+            <div class="section">
+                <h2>Fund Operations</h2>
+                
+                <div class="operation-tabs">
+                    <button 
+                        class="tab-btn" 
+                        :class="{ active: activeTab === 'deposit' }"
+                        @click="activeTab = 'deposit'">
+                        Deposit
+                    </button>
+                    <button 
+                        class="tab-btn" 
+                        :class="{ active: activeTab === 'withdraw' }"
+                        @click="activeTab = 'withdraw'">
+                        Withdraw
+                    </button>
+                </div>
+
+                <div v-if="activeTab === 'deposit'" class="section">
+                    <div class="form-group">
+                        <label>Amount to Deposit</label>
+                        <input v-model.number="operationForm.amount" type="number" placeholder="0.00" step="0.01" min="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>Description (optional)</label>
+                        <input v-model="operationForm.description" type="text" placeholder="e.g., Salary, Gift">
+                    </div>
+                    <button @click="deposit" :disabled="loading">
+                        {{ loading ? 'Processing...' : 'Deposit Funds' }}
+                    </button>
+                </div>
+
+                <div v-if="activeTab === 'withdraw'" class="section">
+                    <div class="form-group">
+                        <label>Amount to Withdraw</label>
+                        <input v-model.number="operationForm.amount" type="number" placeholder="0.00" step="0.01" min="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>Description (optional)</label>
+                        <input v-model="operationForm.description" type="text" placeholder="e.g., ATM, Transfer">
+                    </div>
+                    <button @click="withdraw" :disabled="loading">
+                        {{ loading ? 'Processing...' : 'Withdraw Funds' }}
+                    </button>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>Transaction History</h2>
+                <div v-if="loadingHistory" class="loading">Loading history...</div>
+                <div v-else-if="history.length === 0" class="empty-message">
+                    No transactions yet
+                </div>
+                <div v-else class="history">
+                    <div 
+                        v-for="transaction in history" 
+                        :key="transaction.id"
+                        :class="['transaction-item', transaction.type.toLowerCase()]">
+                        <div class="transaction-type">{{ transaction.type }}</div>
+                        <div :class="['transaction-amount', transaction.type.toLowerCase()]">
+                            {{ transaction.type === 'DEPOSIT' ? '+' : '-' }}${{ transaction.amount.toFixed(2) }}
+                        </div>
+                        <div style="font-size: 12px; color: #666; margin-bottom: 6px;">
+                            {{ transaction.description }}
+                        </div>
+                        <div style="font-size: 11px; color: #999;">
+                            Before: ${{ transaction.balanceBefore.toFixed(2) }} → After: ${{ transaction.balanceAfter.toFixed(2) }}
+                        </div>
+                        <div class="transaction-time">
+                            {{ formatDate(transaction.createdAt) }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="link-btn" @click="refreshData" style="margin-top: 30px;">
+                Refresh All Data
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    currentUser: null,
+                    showRegister: false,
+                    activeTab: 'deposit',
+                    loading: false,
+                    loadingHistory: false,
+                    message: null,
+                    history: [],
+                    form: {
+                        name: '',
+                        email: '',
+                        accountId: ''
+                    },
+                    operationForm: {
+                        amount: null,
+                        description: ''
+                    },
+                    apiUrl: '/api/accounts'
+                };
+            },
+            methods: {
+                async register() {
+                    if (!this.form.name || !this.form.email) {
+                        this.message = { type: 'error', text: 'Please fill in all fields' };
+                        return;
+                    }
+
+                    this.loading = true;
+                    try {
+                        const response = await fetch(`${this.apiUrl}`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                name: this.form.name,
+                                email: this.form.email
+                            })
+                        });
+
+                        if (response.ok) {
+                            const user = await response.json();
+                            this.message = { type: 'success', text: 'Account created! Your ID: ' + user.id };
+                            this.form = { name: '', email: '', accountId: '' };
+                            setTimeout(() => {
+                                this.showRegister = false;
+                                this.message = null;
+                            }, 2000);
+                        } else {
+                            const error = await response.json();
+                            this.message = { type: 'error', text: error.message || 'Ohhh, registration failed' };
+                        }
+                    } catch (error) {
+                        this.message = { type: 'error', text: 'Connection error: ' + error.message };
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+
+                async login() {
+                    if (!this.form.accountId) {
+                        this.message = { type: 'error', text: 'Please enter your account ID' };
+                        return;
+                    }
+
+                    this.loading = true;
+                    try {
+                        const response = await fetch(`${this.apiUrl}/${this.form.accountId}`, {
+                            method: 'GET',
+                            headers: { 'Content-Type': 'application/json' }
+                        });
+
+                        if (response.ok) {
+                            this.currentUser = await response.json();
+                            this.message = { type: 'success', text: 'Welcome, ' + this.currentUser.name };
+                            this.form = { name: '', email: '', accountId: '' };
+                            setTimeout(() => { this.message = null; }, 2000);
+                            this.loadHistory();
+                        } else {
+                            this.message = { type: 'error', text: 'Account not found' };
+                        }
+                    } catch (error) {
+                        this.message = { type: 'error', text: 'Connection error: ' + error.message };
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+
+                async deposit() {
+                    if (!this.operationForm.amount || this.operationForm.amount <= 0) {
+                        this.message = { type: 'error', text: 'Please enter a valid amount' };
+                        return;
+                    }
+
+                    this.loading = true;
+                    try {
+                        const response = await fetch(`${this.apiUrl}/${this.currentUser.id}/deposit`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                amount: this.operationForm.amount,
+                                description: this.operationForm.description || 'Deposit'
+                            })
+                        });
+
+                        if (response.ok) {
+                            const updated = await response.json();
+                            this.currentUser = updated;
+                            this.message = { type: 'success', text: `Deposited $${this.operationForm.amount.toFixed(2)}` };
+                            this.operationForm = { amount: null, description: '' };
+                            this.loadHistory();
+                        } else {
+                            const error = await response.json();
+                            this.message = { type: 'error', text: error.message || 'Deposit failed' };
+                        }
+                    } catch (error) {
+                        this.message = { type: 'error', text: 'Connection error: ' + error.message };
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+
+                async withdraw() {
+                    if (!this.operationForm.amount || this.operationForm.amount <= 0) {
+                        this.message = { type: 'error', text: 'Please enter a valid amount' };
+                        return;
+                    }
+
+                    this.loading = true;
+                    try {
+                        const response = await fetch(`${this.apiUrl}/${this.currentUser.id}/withdraw`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                amount: this.operationForm.amount,
+                                description: this.operationForm.description || 'Withdrawal'
+                            })
+                        });
+
+                        if (response.ok) {
+                            const updated = await response.json();
+                            this.currentUser = updated;
+                            this.message = { type: 'success', text: `Withdrew $${this.operationForm.amount.toFixed(2)}` };
+                            this.operationForm = { amount: null, description: '' };
+                            this.loadHistory();
+                        } else {
+                            const error = await response.json();
+                            this.message = { type: 'error', text: error.message || 'Withdrawal failed' };
+                        }
+                    } catch (error) {
+                        this.message = { type: 'error', text: 'Connection error: ' + error.message };
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+
+                async loadHistory() {
+                    if (!this.currentUser) return;
+                    
+                    this.loadingHistory = true;
+                    try {
+                        const response = await fetch(`${this.apiUrl}/${this.currentUser.id}/history`, {
+                            method: 'GET',
+                            headers: { 'Content-Type': 'application/json' }
+                        });
+
+                        if (response.ok) {
+                            this.history = await response.json();
+                        }
+                    } catch (error) {
+                        console.error('Error loading history:', error);
+                    } finally {
+                        this.loadingHistory = false;
+                    }
+                },
+
+                async refreshData() {
+                    if (this.currentUser) {
+                        await this.login();
+                    }
+                },
+
+                logout() {
+                    this.currentUser = null;
+                    this.history = [];
+                    this.operationForm = { amount: null, description: '' };
+                    this.message = { type: 'info', text: 'Logged out successfully' };
+                    setTimeout(() => { this.message = null; }, 2000);
+                },
+
+                formatDate(dateString) {
+                    const date = new Date(dateString);
+                    return date.toLocaleString();
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
