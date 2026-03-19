@@ -49,11 +49,14 @@ All validation messages and error strings are stored in: `src/main/resources/con
 They are auto generated into `AppConstants.java` during  mvn build.
 
 # API Endpoints
-POST -> `/accounts` -> Create account |
-GET -> `/accounts/{id}` -> Get account details |
-POST -> `/accounts/{id}/deposit` -> Deposit funds |
-POST -> `/accounts/{id}/withdraw` -> Withdraw funds |
-GET -> `/accounts/{id}/history` -> Get transaction history |
+
+| Method | Endpoint | Purpose |
+|--------|----------|---------|
+| POST | `/accounts` | Create account |
+| GET | `/accounts/{id}` | Get account details |
+| POST | `/accounts/{id}/deposit` | Deposit funds |
+| POST | `/accounts/{id}/withdraw` | Withdraw funds |
+| GET | `/accounts/{id}/history` | Get transaction history | 
 
 # Testing
 mvn test or mvn clean install - run the tests automatically
