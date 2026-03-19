@@ -19,17 +19,11 @@ public class TransactionServiceImpl implements TransactionService {
     private final TransactionRepository transactionRepository;
     private final AccountRepository accountRepository;
 
-    /**
-     * Records a transaction
-     */
     @Override
     public Transaction recordTransaction(Transaction transaction) {
         return transactionRepository.save(transaction);
     }
 
-    /**
-     * Retrieves all transactions for an account
-     */
     @Override
     @Transactional(readOnly = true)
     public List<TransactionResponse> getAccountTransactions(Long accountId) {
@@ -41,9 +35,6 @@ public class TransactionServiceImpl implements TransactionService {
                 .collect(Collectors.toList());
     }
 
-    /**
-     * Retrieves transactions by type
-     */
     @Override
     @Transactional(readOnly = true)
     public List<TransactionResponse> getTransactionsByType(Long accountId, Transaction.TransactionType type) {
@@ -56,11 +47,6 @@ public class TransactionServiceImpl implements TransactionService {
                 .collect(Collectors.toList());
     }
 
-    /**
-     * Validates that an account exists by its ID
-     * @param accountId the account ID to validate
-     * @throws AccountNotFoundException if the account does not exist
-     */
     private void validateAccountExists(Long accountId) {
         if (accountId == null || !accountRepository.findById(accountId).isPresent()) {
             throw new AccountNotFoundException(accountId);
