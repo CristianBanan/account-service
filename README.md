@@ -18,13 +18,13 @@ createdb accountdb
 
 Or using the psql:
 
-psql -U postgres
-CREATE DATABASE accountdb;
+- psql -U postgres
+- CREATE DATABASE accountdb;
 
 # 2. Build and Run Backend
-cd account-service
-mvn clean install
-mvn spring-boot:run
+- cd account-service
+- mvn clean install
+- mvn spring-boot:run
 
 API runs at address: `http://localhost:8080/api`
 
@@ -45,8 +45,8 @@ Database defaults:
 To change, edit `DataSourceConfig.java`.
 
 # String Storage
-All validation messages and error strings are stored in: `src/main/resources/constants.properties`
-They are auto generated into `AppConstants.java` during  mvn build.
+All validation messages and error strings are stored in: `src/main/resources/constants.properties`.
+They are auto generated into `AppConstants.java` during mvn build.
 
 # API Endpoints
 
